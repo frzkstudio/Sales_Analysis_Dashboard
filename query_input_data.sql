@@ -1,24 +1,24 @@
--- import table penjualan from csv --
+-- Run in psql from the directory containing the three input CSV files.
+\set ON_ERROR_STOP on
+BEGIN;
+
 CREATE TABLE penjualan (
-    id_distributor INT,
-    id_cabang INT,
-    id_invoice INT,
+    id_distributor VARCHAR(255),
+    id_cabang VARCHAR(255),
+    id_invoice VARCHAR(255),
     tanggal DATE,
-    id_customer INT,
-    id_barang INT,
+    id_customer VARCHAR(255),
+    id_barang VARCHAR(255),
     jumlah_barang INT,
     unit VARCHAR(255),
     harga DECIMAL,
     mata_uang VARCHAR(10),
-    brand_id INT,
+    brand_id VARCHAR(255),
     lini VARCHAR(255)
 );
 
-COPY penjualan(id_distributor, id_cabang, id_invoice, tanggal, id_customer, id_barang, jumlah_barang, unit, harga, mata_uang, brand_id, lini)
-FROM 'penjualan.csv' DELIMITER ',' CSV HEADER;
+\copy penjualan FROM 'penjualan.csv' WITH (FORMAT csv, HEADER true)
 
-
--- import table pelanggan from csv --
 CREATE TABLE pelanggan (
     id_customer VARCHAR(255) PRIMARY KEY,
     "level" VARCHAR(255),
@@ -29,10 +29,8 @@ CREATE TABLE pelanggan (
     "group" VARCHAR(255)
 );
 
-COPY pelanggan(id_customer, level, nama, id_cabang_sales, cabang_sales, id_group, "group")
-FROM 'pelanggan.csv' DELIMITER ',' CSV HEADER;
+\copy pelanggan FROM 'pelanggan.csv' WITH (FORMAT csv, HEADER true)
 
--- import table barang from csv --
 CREATE TABLE barang (
     kode_barang VARCHAR(255) PRIMARY KEY,
     sektor VARCHAR(255),
@@ -44,24 +42,7 @@ CREATE TABLE barang (
     kemasan VARCHAR(255)
 );
 
-COPY barang(kode_barang, sektor, nama_barang, tipe, nama_tipe, kode_lini, lini, kemasan)
-FROM 'barang.csv' DELIMITER ',' CSV HEADER;
+\copy barang FROM 'barang.csv' WITH (FORMAT csv, HEADER true)
 
-
--- membuat datamart analisis penjualan untuk menjadi acuan dashboard looker studio --
-CREATE TABLE analisis_penjualan AS
-SELECT DISTINCT
-    pj.tanggal,
-    pj.jumlah_barang,
-    pj.harga,
-    pj.lini,
-    pl.nama AS nama_toko,
-    pl.cabang_sales as kota,
-    pl."group",
-    b.nama_barang,
-    b.kemasan
-FROM penjualan AS pj
-JOIN pelanggan AS pl ON pj.id_cabang = pl.id_cabang_sales
-JOIN barang AS b ON pj.id_barang = b.kode_barang
-
-
+\ir query_datamart_for_dashboard.sql
+COMMIT;

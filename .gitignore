@@ -1,0 +1,10 @@
+*.csv
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.sql.gz
+*.dump
+*.log
+credentials*.json
